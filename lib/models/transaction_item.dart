@@ -36,4 +36,20 @@ class TransactionItem {
       'price': price,
     };
   }
+
+  TransactionItem copyWith({
+    int? id,
+    int? transactionId,
+    String? itemName,
+    int? quantity,
+    int? price,
+  }) {
+    return TransactionItem(
+      id: id ?? this.id,
+      transactionId: transactionId ?? this.transactionId,
+      itemName: itemName ?? this.itemName,
+      quantity: quantity ?? this.quantity,
+      price: price ?? this.price,
+    );
+  }
 }

@@ -39,7 +39,7 @@ class Transaction {
       type: TransactionType.fromJson(map['type'] as String),
       title: map['title'] as String,
       totalAmount: int.parse(map['total_amount'].toString()),
-      transactionDate: DateTime.parse(map['transaction_date'] as String),
+      transactionDate: DateTime.parse(map['transaction_date'] as String).toLocal(),
       note: map['note'] as String?,
       category: map['categories'] != null 
           ? Category.fromMap(map['categories'] as Map<String, dynamic>) 
@@ -55,8 +55,26 @@ class Transaction {
       'type': type.toJson(),
       'title': title,
       'total_amount': totalAmount,
-      'transaction_date': transactionDate.toIso8601String(),
+      'transaction_date': transactionDate.toUtc().toIso8601String(),
       'note': note,
     };
   }
+
+  Transaction copyWith({
+  int? id, int? categoryId, TransactionType? type, String? title,
+  int? totalAmount, DateTime? transactionDate, String? note,
+  Category? category, List<TransactionItem>? items,
+}) {
+  return Transaction(
+    id: id ?? this.id,
+    categoryId: categoryId ?? this.categoryId,
+    type: type ?? this.type,
+    title: title ?? this.title,
+    totalAmount: totalAmount ?? this.totalAmount,
+    transactionDate: transactionDate ?? this.transactionDate,
+    note: note ?? this.note,
+    category: category ?? this.category,
+    items: items ?? this.items,
+  );
+}
 }
