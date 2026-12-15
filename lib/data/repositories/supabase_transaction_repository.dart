@@ -1,42 +1,35 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/category.dart';
 import '../../models/transaction.dart';
 import '../../models/transaction_item.dart';
+import '../datasources/transaction_remote_data_source.dart';
 import 'transaction_repository.dart';
 
 class SupabaseTransactionRepository implements TransactionRepository {
-  final SupabaseClient _client;
+  final TransactionRemoteDataSource _dataSource;
 
-  SupabaseTransactionRepository(this._client);
+  SupabaseTransactionRepository(this._dataSource);
 
   @override
   Future<List<Category>> getCategories() async {
-    final response = await _client
-        .from('categories')
-        .select()
-        .order('name', ascending: true);
-    return (response as List).map((map) => Category.fromMap(map)).toList();
+    final response = await _dataSource.fetchCategories();
+
+    return response.map((data) => Category.fromMap(data)).toList();
   }
 
   @override
   Future<List<Transaction>> getTransactions() async {
-    final response = await _client
-        .from('transactions')
-        .select('*, categories(*), transaction_items(*)')
-        .order('transaction_date', ascending: false);
-    return (response as List).map((map) => Transaction.fromMap(map)).toList();
+    final response = await _dataSource.fetchTransactions();
+
+    return response.map((data) => Transaction.fromMap(data)).toList();
   }
 
   @override
   Future<Transaction?> getTransactionById(int id) async {
-    final response = await _client
-        .from('transactions')
-        .select('*, categories(*), transaction_items(*)')
-        .eq('id', id)
-        .maybeSingle();
+    final response = await _dataSource.fetchTransactionById(id);
 
     if (response == null) return null;
+
     return Transaction.fromMap(response);
   }
 
@@ -45,29 +38,31 @@ class SupabaseTransactionRepository implements TransactionRepository {
     Transaction transaction,
     List<TransactionItem> items,
   ) async {
-    // 1. Insert Transaction Utama
-    final txData = transaction.toMap();
-    final txResponse = await _client
-        .from('transactions')
-        .insert(txData)
-        .select()
-        .single();
+    final transactionData = transaction.toMap()
+      ..remove('id');
 
-    final createdTxId = int.parse(txResponse['id'].toString());
+    final response = await _dataSource.insertTransaction(
+      transactionData,
+    );
 
-    // 2. Insert Items jika ada
-    if (items.isNotEmpty) {
-      final itemsData = items.map((item) {
-        final m = item.toMap();
-        m['transaction_id'] = createdTxId;
-        return m;
-      }).toList();
+    final newId = _readId(response['id']);
 
-      await _client.from('transaction_items').insert(itemsData);
+    final itemData = items.map((item) {
+      return {
+        ...item.toMap(),
+        'transaction_id': newId,
+      };
+    }).toList();
+
+    await _dataSource.insertTransactionItems(itemData);
+
+    final createdTransaction = await getTransactionById(newId);
+
+    if (createdTransaction == null) {
+      throw StateError('Transaksi berhasil dibuat tetapi tidak ditemukan.');
     }
 
-    final fullTx = await getTransactionById(createdTxId);
-    return fullTx!;
+    return createdTransaction;
   }
 
   @override
@@ -75,33 +70,58 @@ class SupabaseTransactionRepository implements TransactionRepository {
     Transaction transaction,
     List<TransactionItem> items,
   ) async {
-    final txId = transaction.id!;
+    final id = transaction.id;
 
-    // 1. Update Transaction utama
-    await _client
-        .from('transactions')
-        .update(transaction.toMap())
-        .eq('id', txId);
-
-    // 2. Hapus item lama lalu masukkan item baru
-    await _client.from('transaction_items').delete().eq('transaction_id', txId);
-
-    if (items.isNotEmpty) {
-      final itemsData = items.map((item) {
-        final m = item.toMap();
-        m['transaction_id'] = txId;
-        return m;
-      }).toList();
-
-      await _client.from('transaction_items').insert(itemsData);
+    if (id == null) {
+      throw ArgumentError('ID transaksi tidak boleh kosong.');
     }
 
-    final fullTx = await getTransactionById(txId);
-    return fullTx!;
+    final transactionData = transaction.toMap()
+      ..remove('id');
+
+    await _dataSource.updateTransaction(
+      id,
+      transactionData,
+    );
+
+    await _dataSource.deleteTransactionItems(id);
+
+    final itemData = items.map((item) {
+      return {
+        ...item.toMap(),
+        'transaction_id': id,
+      };
+    }).toList();
+
+    await _dataSource.insertTransactionItems(itemData);
+
+    final updatedTransaction = await getTransactionById(id);
+
+    if (updatedTransaction == null) {
+      throw StateError('Transaksi tidak ditemukan setelah diperbarui.');
+    }
+
+    return updatedTransaction;
   }
 
   @override
   Future<void> deleteTransaction(int id) async {
-    await _client.from('transactions').delete().eq('id', id);
+    await _dataSource.deleteTransactionItems(id);
+
+    await _dataSource.deleteTransaction(id);
+  }
+
+  int _readId(dynamic value) {
+    if (value is int) return value;
+
+    if (value is num) return value.toInt();
+
+    final id = int.tryParse(value?.toString() ?? '');
+
+    if (id == null) {
+      throw FormatException('ID transaksi tidak valid: $value');
+    }
+
+    return id;
   }
 }
