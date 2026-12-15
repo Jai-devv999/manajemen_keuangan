@@ -1,4 +1,3 @@
-
 abstract class TransactionRemoteDataSource {
   Future<List<Map<String, dynamic>>> fetchCategories();
 
@@ -6,18 +5,11 @@ abstract class TransactionRemoteDataSource {
 
   Future<Map<String, dynamic>?> fetchTransactionById(int id);
 
-  Future<Map<String, dynamic>> insertTransaction(
-    Map<String, dynamic> data,
-  );
+  Future<Map<String, dynamic>> insertTransaction(Map<String, dynamic> data);
 
-  Future<void> insertTransactionItems(
-    List<Map<String, dynamic>> items,
-  );
+  Future<void> insertTransactionItems(List<Map<String, dynamic>> items);
 
-  Future<void> updateTransaction(
-    int id,
-    Map<String, dynamic> data,
-  );
+  Future<void> updateTransaction(int id, Map<String, dynamic> data);
 
   Future<void> deleteTransactionItems(int transactionId);
 

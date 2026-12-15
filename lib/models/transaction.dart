@@ -10,7 +10,7 @@ class Transaction {
   final int totalAmount;
   final DateTime transactionDate;
   final String? note;
-  
+
   // Relasi opsional / nested
   final Category? category;
   final List<TransactionItem> items;
@@ -30,7 +30,9 @@ class Transaction {
   factory Transaction.fromMap(Map<String, dynamic> map) {
     final rawItems = map['transaction_items'] as List?;
     final itemsList = rawItems != null
-        ? rawItems.map((i) => TransactionItem.fromMap(i as Map<String, dynamic>)).toList()
+        ? rawItems
+              .map((i) => TransactionItem.fromMap(i as Map<String, dynamic>))
+              .toList()
         : <TransactionItem>[];
 
     return Transaction(
@@ -39,10 +41,11 @@ class Transaction {
       type: TransactionType.fromJson(map['type'] as String),
       title: map['title'] as String,
       totalAmount: int.parse(map['total_amount'].toString()),
-      transactionDate: DateTime.parse(map['transaction_date'] as String).toLocal(),
+      transactionDate: DateTime.parse(map['transaction_date'] as String)
+          .toLocal(),
       note: map['note'] as String?,
-      category: map['categories'] != null 
-          ? Category.fromMap(map['categories'] as Map<String, dynamic>) 
+      category: map['categories'] != null
+          ? Category.fromMap(map['categories'] as Map<String, dynamic>)
           : null,
       items: itemsList,
     );
@@ -61,20 +64,26 @@ class Transaction {
   }
 
   Transaction copyWith({
-  int? id, int? categoryId, TransactionType? type, String? title,
-  int? totalAmount, DateTime? transactionDate, String? note,
-  Category? category, List<TransactionItem>? items,
-}) {
-  return Transaction(
-    id: id ?? this.id,
-    categoryId: categoryId ?? this.categoryId,
-    type: type ?? this.type,
-    title: title ?? this.title,
-    totalAmount: totalAmount ?? this.totalAmount,
-    transactionDate: transactionDate ?? this.transactionDate,
-    note: note ?? this.note,
-    category: category ?? this.category,
-    items: items ?? this.items,
-  );
-}
+    int? id,
+    int? categoryId,
+    TransactionType? type,
+    String? title,
+    int? totalAmount,
+    DateTime? transactionDate,
+    String? note,
+    Category? category,
+    List<TransactionItem>? items,
+  }) {
+    return Transaction(
+      id: id ?? this.id,
+      categoryId: categoryId ?? this.categoryId,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      totalAmount: totalAmount ?? this.totalAmount,
+      transactionDate: transactionDate ?? this.transactionDate,
+      note: note ?? this.note,
+      category: category ?? this.category,
+      items: items ?? this.items,
+    );
+  }
 }

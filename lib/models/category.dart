@@ -5,11 +5,7 @@ class Category {
   final String name;
   final TransactionType type;
 
-  Category({
-    this.id,
-    required this.name,
-    required this.type,
-  });
+  Category({this.id, required this.name, required this.type});
 
   factory Category.fromMap(Map<String, dynamic> map) {
     return Category(
@@ -20,11 +16,7 @@ class Category {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      if (id != null) 'id': id,
-      'name': name,
-      'type': type.toJson(),
-    };
+    return {if (id != null) 'id': id, 'name': name, 'type': type.toJson()};
   }
 
   Category copyWith({int? id, String? name, TransactionType? type}) {

@@ -18,8 +18,8 @@ class TransactionItem {
   factory TransactionItem.fromMap(Map<String, dynamic> map) {
     return TransactionItem(
       id: map['id'] != null ? int.parse(map['id'].toString()) : null,
-      transactionId: map['transaction_id'] != null 
-          ? int.parse(map['transaction_id'].toString()) 
+      transactionId: map['transaction_id'] != null
+          ? int.parse(map['transaction_id'].toString())
           : null,
       itemName: map['item_name'] as String,
       quantity: int.parse(map['quantity'].toString()),

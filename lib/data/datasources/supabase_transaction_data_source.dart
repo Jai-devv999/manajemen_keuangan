@@ -1,10 +1,8 @@
-
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'transaction_remote_data_source.dart';
 
-class SupabaseTransactionDataSource
-    implements TransactionRemoteDataSource {
+class SupabaseTransactionDataSource implements TransactionRemoteDataSource {
   final SupabaseClient _client;
 
   SupabaseTransactionDataSource(this._client);
@@ -56,23 +54,15 @@ class SupabaseTransactionDataSource
   }
 
   @override
-  Future<void> insertTransactionItems(
-    List<Map<String, dynamic>> items,
-  ) async {
+  Future<void> insertTransactionItems(List<Map<String, dynamic>> items) async {
     if (items.isEmpty) return;
 
     await _client.from('transaction_items').insert(items);
   }
 
   @override
-  Future<void> updateTransaction(
-    int id,
-    Map<String, dynamic> data,
-  ) async {
-    await _client
-        .from('transactions')
-        .update(data)
-        .eq('id', id);
+  Future<void> updateTransaction(int id, Map<String, dynamic> data) async {
+    await _client.from('transactions').update(data).eq('id', id);
   }
 
   @override
@@ -85,9 +75,6 @@ class SupabaseTransactionDataSource
 
   @override
   Future<void> deleteTransaction(int id) async {
-    await _client
-        .from('transactions')
-        .delete()
-        .eq('id', id);
+    await _client.from('transactions').delete().eq('id', id);
   }
 }

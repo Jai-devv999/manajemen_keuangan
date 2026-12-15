@@ -1,4 +1,3 @@
-
 import '../../models/category.dart';
 import '../../models/transaction.dart';
 import '../../models/transaction_item.dart';
@@ -38,20 +37,14 @@ class SupabaseTransactionRepository implements TransactionRepository {
     Transaction transaction,
     List<TransactionItem> items,
   ) async {
-    final transactionData = transaction.toMap()
-      ..remove('id');
+    final transactionData = transaction.toMap()..remove('id');
 
-    final response = await _dataSource.insertTransaction(
-      transactionData,
-    );
+    final response = await _dataSource.insertTransaction(transactionData);
 
     final newId = _readId(response['id']);
 
     final itemData = items.map((item) {
-      return {
-        ...item.toMap(),
-        'transaction_id': newId,
-      };
+      return {...item.toMap(), 'transaction_id': newId};
     }).toList();
 
     await _dataSource.insertTransactionItems(itemData);
@@ -76,21 +69,14 @@ class SupabaseTransactionRepository implements TransactionRepository {
       throw ArgumentError('ID transaksi tidak boleh kosong.');
     }
 
-    final transactionData = transaction.toMap()
-      ..remove('id');
+    final transactionData = transaction.toMap()..remove('id');
 
-    await _dataSource.updateTransaction(
-      id,
-      transactionData,
-    );
+    await _dataSource.updateTransaction(id, transactionData);
 
     await _dataSource.deleteTransactionItems(id);
 
     final itemData = items.map((item) {
-      return {
-        ...item.toMap(),
-        'transaction_id': id,
-      };
+      return {...item.toMap(), 'transaction_id': id};
     }).toList();
 
     await _dataSource.insertTransactionItems(itemData);

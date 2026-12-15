@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manajemen_keuangan/data/repositories/fake_transaction_repository.dart';
 import 'package:manajemen_keuangan/data/repositories/supabase_transaction_repository.dart';
@@ -36,21 +35,10 @@ void main() {
     });
 
     test('menambahkan transaksi dan item', () async {
-      final result = await repository.createTransaction(
-        _expense(),
-        [
-          TransactionItem(
-            itemName: 'Nasi Goreng',
-            quantity: 2,
-            price: 15000,
-          ),
-          TransactionItem(
-            itemName: 'Es Teh',
-            quantity: 2,
-            price: 5000,
-          ),
-        ],
-      );
+      final result = await repository.createTransaction(_expense(), [
+        TransactionItem(itemName: 'Nasi Goreng', quantity: 2, price: 15000),
+        TransactionItem(itemName: 'Es Teh', quantity: 2, price: 5000),
+      ]);
 
       expect(result.id, 1);
       expect(result.category?.name, 'Makanan & Minuman');
@@ -75,16 +63,9 @@ void main() {
     });
 
     test('memperbarui transaksi dan item', () async {
-      final created = await repository.createTransaction(
-        _expense(),
-        [
-          TransactionItem(
-            itemName: 'Mie',
-            quantity: 1,
-            price: 10000,
-          ),
-        ],
-      );
+      final created = await repository.createTransaction(_expense(), [
+        TransactionItem(itemName: 'Mie', quantity: 1, price: 10000),
+      ]);
 
       final updated = await repository.updateTransaction(
         Transaction(
@@ -95,13 +76,7 @@ void main() {
           totalAmount: 25000,
           transactionDate: DateTime.utc(2026, 12, 2),
         ),
-        [
-          TransactionItem(
-            itemName: 'Bakso',
-            quantity: 1,
-            price: 25000,
-          ),
-        ],
+        [TransactionItem(itemName: 'Bakso', quantity: 1, price: 25000)],
       );
 
       expect(updated.title, 'Makan malam');
@@ -118,23 +93,13 @@ void main() {
     });
 
     test('menghapus transaksi beserta item', () async {
-      final created = await repository.createTransaction(
-        _expense(),
-        [
-          TransactionItem(
-            itemName: 'Roti',
-            quantity: 1,
-            price: 8000,
-          ),
-        ],
-      );
+      final created = await repository.createTransaction(_expense(), [
+        TransactionItem(itemName: 'Roti', quantity: 1, price: 8000),
+      ]);
 
       await repository.deleteTransaction(created.id!);
 
-      expect(
-        await repository.getTransactionById(created.id!),
-        isNull,
-      );
+      expect(await repository.getTransactionById(created.id!), isNull);
 
       expect(dataSource.items, isEmpty);
     });
@@ -142,10 +107,7 @@ void main() {
     test('meneruskan error dari data source', () async {
       dataSource.shouldThrow = true;
 
-      await expectLater(
-        repository.getCategories(),
-        throwsException,
-      );
+      await expectLater(repository.getCategories(), throwsException);
     });
   });
 
@@ -160,10 +122,7 @@ void main() {
       final categories = await repository.getCategories();
 
       expect(categories, isNotEmpty);
-      expect(
-        categories.any((category) => category.name == 'Gaji'),
-        isTrue,
-      );
+      expect(categories.any((category) => category.name == 'Gaji'), isTrue);
     });
 
     test('melakukan CRUD transaksi', () async {
@@ -175,13 +134,7 @@ void main() {
           totalAmount: 0,
           transactionDate: DateTime.utc(2026, 12, 1),
         ),
-        [
-          TransactionItem(
-            itemName: 'Nasi',
-            quantity: 2,
-            price: 12000,
-          ),
-        ],
+        [TransactionItem(itemName: 'Nasi', quantity: 2, price: 12000)],
       );
 
       expect(created.totalAmount, 24000);
@@ -195,13 +148,7 @@ void main() {
           totalAmount: 0,
           transactionDate: created.transactionDate,
         ),
-        [
-          TransactionItem(
-            itemName: 'Nasi',
-            quantity: 1,
-            price: 15000,
-          ),
-        ],
+        [TransactionItem(itemName: 'Nasi', quantity: 1, price: 15000)],
       );
 
       expect(updated.totalAmount, 15000);

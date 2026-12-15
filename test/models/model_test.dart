@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manajemen_keuangan/models/category.dart';
 import 'package:manajemen_keuangan/models/transaction.dart';
@@ -48,11 +47,7 @@ void main() {
         'total_amount': 30000,
         'transaction_date': '2026-12-01T10:00:00.000Z',
         'note': 'Bulanan',
-        'categories': {
-          'id': 2,
-          'name': 'Belanja',
-          'type': 'expense',
-        },
+        'categories': {'id': 2, 'name': 'Belanja', 'type': 'expense'},
         'transaction_items': [
           {
             'id': 1,

@@ -68,10 +68,13 @@ class FakeTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<Transaction> createTransaction(Transaction transaction, List<TransactionItem> items) async {
+  Future<Transaction> createTransaction(
+    Transaction transaction,
+    List<TransactionItem> items,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 300));
     final newId = _txIdCounter++;
-    
+
     final createdItems = items.map((item) {
       return TransactionItem(
         id: _itemIdCounter++,
@@ -85,7 +88,9 @@ class FakeTransactionRepository implements TransactionRepository {
     _fakeItems.addAll(createdItems);
 
     final total = createdItems.fold<int>(0, (sum, i) => sum + i.subtotal);
-    final finalAmount = transaction.type == TransactionType.expense ? total : transaction.totalAmount;
+    final finalAmount = transaction.type == TransactionType.expense
+        ? total
+        : transaction.totalAmount;
 
     final newTx = Transaction(
       id: newId,
@@ -95,7 +100,9 @@ class FakeTransactionRepository implements TransactionRepository {
       totalAmount: finalAmount,
       transactionDate: transaction.transactionDate,
       note: transaction.note,
-      category: _fakeCategories.firstWhere((c) => c.id == transaction.categoryId),
+      category: _fakeCategories.firstWhere(
+        (c) => c.id == transaction.categoryId,
+      ),
       items: createdItems,
     );
 
@@ -104,7 +111,10 @@ class FakeTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<Transaction> updateTransaction(Transaction transaction, List<TransactionItem> items) async {
+  Future<Transaction> updateTransaction(
+    Transaction transaction,
+    List<TransactionItem> items,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 300));
     _fakeTransactions.removeWhere((t) => t.id == transaction.id);
     _fakeItems.removeWhere((i) => i.transactionId == transaction.id);
@@ -122,7 +132,9 @@ class FakeTransactionRepository implements TransactionRepository {
     _fakeItems.addAll(updatedItems);
 
     final total = updatedItems.fold<int>(0, (sum, i) => sum + i.subtotal);
-    final finalAmount = transaction.type == TransactionType.expense ? total : transaction.totalAmount;
+    final finalAmount = transaction.type == TransactionType.expense
+        ? total
+        : transaction.totalAmount;
 
     final updatedTx = Transaction(
       id: transaction.id,
@@ -132,7 +144,9 @@ class FakeTransactionRepository implements TransactionRepository {
       totalAmount: finalAmount,
       transactionDate: transaction.transactionDate,
       note: transaction.note,
-      category: _fakeCategories.firstWhere((c) => c.id == transaction.categoryId),
+      category: _fakeCategories.firstWhere(
+        (c) => c.id == transaction.categoryId,
+      ),
       items: updatedItems,
     );
 

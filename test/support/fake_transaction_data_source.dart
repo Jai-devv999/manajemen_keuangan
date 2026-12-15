@@ -1,4 +1,3 @@
-
 import 'package:manajemen_keuangan/data/datasources/transaction_remote_data_source.dart';
 
 class FakeTransactionDataSource implements TransactionRemoteDataSource {
@@ -20,9 +19,7 @@ class FakeTransactionDataSource implements TransactionRemoteDataSource {
     }
   }
 
-  Map<String, dynamic> _withRelations(
-    Map<String, dynamic> row,
-  ) {
+  Map<String, dynamic> _withRelations(Map<String, dynamic> row) {
     final category = categories.firstWhere(
       (item) => item['id'] == row['category_id'],
     );
@@ -43,9 +40,7 @@ class FakeTransactionDataSource implements TransactionRemoteDataSource {
   Future<List<Map<String, dynamic>>> fetchCategories() async {
     _checkError();
 
-    return categories
-        .map((row) => Map<String, dynamic>.from(row))
-        .toList();
+    return categories.map((row) => Map<String, dynamic>.from(row)).toList();
   }
 
   @override
@@ -59,9 +54,7 @@ class FakeTransactionDataSource implements TransactionRemoteDataSource {
   Future<Map<String, dynamic>?> fetchTransactionById(int id) async {
     _checkError();
 
-    final index = transactions.indexWhere(
-      (row) => row['id'] == id,
-    );
+    final index = transactions.indexWhere((row) => row['id'] == id);
 
     if (index == -1) return null;
 
@@ -101,42 +94,29 @@ class FakeTransactionDataSource implements TransactionRemoteDataSource {
   }
 
   @override
-  Future<void> updateTransaction(
-    int id,
-    Map<String, dynamic> data,
-  ) async {
+  Future<void> updateTransaction(int id, Map<String, dynamic> data) async {
     _checkError();
 
-    final index = transactions.indexWhere(
-      (row) => row['id'] == id,
-    );
+    final index = transactions.indexWhere((row) => row['id'] == id);
 
     if (index == -1) {
       throw StateError('Transaksi tidak ditemukan');
     }
 
-    transactions[index] = {
-      ...transactions[index],
-      ...data,
-      'id': id,
-    };
+    transactions[index] = {...transactions[index], ...data, 'id': id};
   }
 
   @override
   Future<void> deleteTransactionItems(int transactionId) async {
     _checkError();
 
-    items.removeWhere(
-      (item) => item['transaction_id'] == transactionId,
-    );
+    items.removeWhere((item) => item['transaction_id'] == transactionId);
   }
 
   @override
   Future<void> deleteTransaction(int id) async {
     _checkError();
 
-    transactions.removeWhere(
-      (row) => row['id'] == id,
-    );
+    transactions.removeWhere((row) => row['id'] == id);
   }
 }
