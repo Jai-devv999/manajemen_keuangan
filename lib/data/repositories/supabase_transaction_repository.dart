@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../models/category.dart';
 import '../../models/transaction.dart';
 import '../../models/transaction_item.dart';
@@ -40,7 +41,10 @@ class SupabaseTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<Transaction> createTransaction(Transaction transaction, List<TransactionItem> items) async {
+  Future<Transaction> createTransaction(
+    Transaction transaction,
+    List<TransactionItem> items,
+  ) async {
     // 1. Insert Transaction Utama
     final txData = transaction.toMap();
     final txResponse = await _client
@@ -48,7 +52,7 @@ class SupabaseTransactionRepository implements TransactionRepository {
         .insert(txData)
         .select()
         .single();
-    
+
     final createdTxId = int.parse(txResponse['id'].toString());
 
     // 2. Insert Items jika ada
@@ -58,7 +62,7 @@ class SupabaseTransactionRepository implements TransactionRepository {
         m['transaction_id'] = createdTxId;
         return m;
       }).toList();
-      
+
       await _client.from('transaction_items').insert(itemsData);
     }
 
@@ -67,7 +71,10 @@ class SupabaseTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<Transaction> updateTransaction(Transaction transaction, List<TransactionItem> items) async {
+  Future<Transaction> updateTransaction(
+    Transaction transaction,
+    List<TransactionItem> items,
+  ) async {
     final txId = transaction.id!;
 
     // 1. Update Transaction utama
@@ -77,10 +84,7 @@ class SupabaseTransactionRepository implements TransactionRepository {
         .eq('id', txId);
 
     // 2. Hapus item lama lalu masukkan item baru
-    await _client
-        .from('transaction_items')
-        .delete()
-        .eq('transaction_id', txId);
+    await _client.from('transaction_items').delete().eq('transaction_id', txId);
 
     if (items.isNotEmpty) {
       final itemsData = items.map((item) {
@@ -98,9 +102,6 @@ class SupabaseTransactionRepository implements TransactionRepository {
 
   @override
   Future<void> deleteTransaction(int id) async {
-    await _client
-        .from('transactions')
-        .delete()
-        .eq('id', id);
+    await _client.from('transactions').delete().eq('id', id);
   }
 }
