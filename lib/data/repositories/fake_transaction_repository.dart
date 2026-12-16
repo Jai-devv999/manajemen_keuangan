@@ -110,53 +110,78 @@ class FakeTransactionRepository implements TransactionRepository {
     return newTx;
   }
 
-  @override
-  Future<Transaction> updateTransaction(
-    Transaction transaction,
-    List<TransactionItem> items,
-  ) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _fakeTransactions.removeWhere((t) => t.id == transaction.id);
-    _fakeItems.removeWhere((i) => i.transactionId == transaction.id);
+ 
+@override
+Future<Transaction> updateTransaction(
+  Transaction transaction,
+  List<TransactionItem> items,
+) async {
+  await Future.delayed(const Duration(milliseconds: 300));
 
-    final updatedItems = items.map((item) {
-      return TransactionItem(
-        id: _itemIdCounter++,
-        transactionId: transaction.id,
-        itemName: item.itemName,
-        quantity: item.quantity,
-        price: item.price,
-      );
-    }).toList();
+  // Cek apakah transaksi yang ingin diperbarui tersedia.
+  final index = _fakeTransactions.indexWhere(
+    (t) => t.id == transaction.id,
+  );
 
-    _fakeItems.addAll(updatedItems);
-
-    final total = updatedItems.fold<int>(0, (sum, i) => sum + i.subtotal);
-    final finalAmount = transaction.type == TransactionType.expense
-        ? total
-        : transaction.totalAmount;
-
-    final updatedTx = Transaction(
-      id: transaction.id,
-      categoryId: transaction.categoryId,
-      type: transaction.type,
-      title: transaction.title,
-      totalAmount: finalAmount,
-      transactionDate: transaction.transactionDate,
-      note: transaction.note,
-      category: _fakeCategories.firstWhere(
-        (c) => c.id == transaction.categoryId,
-      ),
-      items: updatedItems,
-    );
-
-    _fakeTransactions.add(updatedTx);
-    return updatedTx;
+  // Jika tidak ditemukan, hentikan proses.
+  if (index == -1) {
+    throw StateError('Transaksi tidak ditemukan');
   }
+
+  _fakeItems.removeWhere((i) => i.transactionId == transaction.id);
+
+  final updatedItems = items.map((item) {
+    return TransactionItem(
+      id: _itemIdCounter++,
+      transactionId: transaction.id,
+      itemName: item.itemName,
+      quantity: item.quantity,
+      price: item.price,
+    );
+  }).toList();
+
+  _fakeItems.addAll(updatedItems);
+
+  final total = updatedItems.fold<int>(
+    0,
+    (sum, i) => sum + i.subtotal,
+  );
+
+  final finalAmount = transaction.type == TransactionType.expense
+      ? total
+      : transaction.totalAmount;
+
+  final updatedTx = Transaction(
+    id: transaction.id,
+    categoryId: transaction.categoryId,
+    type: transaction.type,
+    title: transaction.title,
+    totalAmount: finalAmount,
+    transactionDate: transaction.transactionDate,
+    note: transaction.note,
+    category: _fakeCategories.firstWhere(
+      (c) => c.id == transaction.categoryId,
+    ),
+    items: updatedItems,
+  );
+
+  // Ganti transaksi lama dengan transaksi yang sudah diperbarui.
+  _fakeTransactions[index] = updatedTx;
+
+  return updatedTx;
+}
+
 
   @override
   Future<void> deleteTransaction(int id) async {
     await Future.delayed(const Duration(milliseconds: 200));
+    final index = _fakeTransactions.indexWhere(
+  (t) => t.id == id,
+);
+
+if (index == -1) {
+  throw StateError('Transaksi tidak ditemukan');
+}
     _fakeTransactions.removeWhere((t) => t.id == id);
     _fakeItems.removeWhere((i) => i.transactionId == id);
   }
